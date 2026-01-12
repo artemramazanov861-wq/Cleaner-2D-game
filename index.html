@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Cleaner: Уборка космического мусора</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div id="gameContainer">
+            <!-- Главное меню -->
+            <div id="mainMenu" class="screen">
+                <div class="menu-content">
+                    <h1 class="game-title"><i class="fas fa-satellite"></i> COSMIC CLEANER</h1>
+                    <p class="game-subtitle">Миссия по спасению космоса от мусора</p>
+                    
+                    <div class="menu-buttons">
+                        <button id="startGame" class="menu-btn">
+                            <i class="fas fa-rocket"></i> Начать игру
+                        </button>
+                        <button id="howToPlay" class="menu-btn">
+                            <i class="fas fa-info-circle"></i> Как играть
+                        </button>
+                        <button id="toggleSound" class="menu-btn">
+                            <i class="fas fa-volume-up"></i> Звук: Вкл
+                        </button>
+                        <button id="highScoresBtn" class="menu-btn">
+                            <i class="fas fa-trophy"></i> Рекорды
+                        </button>
+                    </div>
+                    
+                    <div class="menu-stats">
+                        <p>Лучший результат: <span id="bestScoreDisplay">0</span> мусора</p>
+                        <p>Всего убрано: <span id="totalCleanedDisplay">0</span> мусора</p>
+                    </div>
+                    
+                    <div class="game-info">
+                        <p><i class="fas fa-user-astronaut"></i> Вы - робот-уборщик на заброшенной орбитальной станции</p>
+                        <p><i class="fas fa-bullseye"></i> Цель: собрать весь космический мусор, избегая врагов</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Экран игры -->
+            <div id="gameScreen" class="screen hidden">
+                <div class="game-header">
+                    <div class="stats">
+                        <div class="stat">
+                            <i class="fas fa-trash"></i>
+                            <span id="score">0</span> / 100
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-heart"></i>
+                            <span id="health">100</span>%
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-clock"></i>
+                            <span id="time">60</span>с
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-bolt"></i>
+                            <span id="power">0</span>
+                        </div>
+                    </div>
+                    <button id="pauseBtn" class="control-btn">
+                        <i class="fas fa-pause"></i> Пауза
+                    </button>
+                </div>
+                
+                <div class="game-area">
+                    <canvas id="gameCanvas" width="800" height="500"></canvas>
+                </div>
+                
+                <div class controls>
+                    <div class="controls-info">
+                        <p><i class="fas fa-arrows-alt"></i> Движение: WASD или стрелки</p>
+                        <p><i class="fas fa-space-shuttle"></i> Ускорение: SHIFT</p>
+                        <p><i class="fas fa-magnet"></i> Притяжение мусора: ПРОБЕЛ (тратит энергию)</p>
+                    </div>
+                    <div class="powerups">
+                        <div class="powerup-item" id="speedBoost">
+                            <i class="fas fa-tachometer-alt"></i> Скорость
+                        </div>
+                        <div class="powerup-item" id="magnetBoost">
+                            <i class="fas fa-magnet"></i> Магнит
+                        </div>
+                        <div class="powerup-item" id="shieldBoost">
+                            <i class="fas fa-shield-alt"></i> Щит
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Экран паузы -->
+            <div id="pauseScreen" class="screen hidden">
+                <div class="menu-content">
+                    <h2><i class="fas fa-pause-circle"></i> ПАУЗА</h2>
+                    <div class="menu-buttons">
+                        <button id="resumeGame" class="menu-btn">
+                            <i class="fas fa-play"></i> Продолжить
+                        </button>
+                        <button id="restartGame" class="menu-btn">
+                            <i class="fas fa-redo"></i> Начать заново
+                        </button>
+                        <button id="quitToMenu" class="menu-btn">
+                            <i class="fas fa-home"></i> В главное меню
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Экран Game Over -->
+            <div id="gameOverScreen" class="screen hidden">
+                <div class="menu-content">
+                    <h2><i class="fas fa-skull-crossbones"></i> МИССИЯ ПРОВАЛЕНА</h2>
+                    <p class="result-text">Ваш робот уничтожен космическими дронами!</p>
+                    <div class="score-display">
+                        <p>Собрано мусора: <span id="finalScore">0</span></p>
+                        <p>Ваш лучший результат: <span id="finalBestScore">0</span></p>
+                    </div>
+                    <div class="menu-buttons">
+                        <button id="restartAfterGameOver" class="menu-btn">
+                            <i class="fas fa-redo"></i> Попробовать снова
+                        </button>
+                        <button id="menuAfterGameOver" class="menu-btn">
+                            <i class="fas fa-home"></i> В главное меню
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Экран победы -->
+            <div id="victoryScreen" class="screen hidden">
+                <div class="menu-content">
+                    <h2><i class="fas fa-trophy"></i> МИССИЯ ВЫПОЛНЕНА!</h2>
+                    <p class="result-text">Вы очистили космическую станцию от мусора!</p>
+                    <div class="score-display">
+                        <p>Собрано мусора: <span id="victoryScore">100</span></p>
+                        <p>Осталось здоровья: <span id="victoryHealth">0</span>%</p>
+                        <p>Потрачено времени: <span id="victoryTime">0</span>с</p>
+                    </div>
+                    <div class="menu-buttons">
+                        <button id="nextLevel" class="menu-btn">
+                            <i class="fas fa-forward"></i> Следующий уровень
+                        </button>
+                        <button id="menuAfterVictory" class="menu-btn">
+                            <i class="fas fa-home"></i> В главное меню
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Экран How to Play -->
+            <div id="howToPlayScreen" class="screen hidden">
+                <div class="menu-content">
+                    <h2><i class="fas fa-info-circle"></i> КАК ИГРАТЬ</h2>
+                    <div class="instructions">
+                        <div class="instruction">
+                            <h3><i class="fas fa-bullseye"></i> Цель игры</h3>
+                            <p>Вы - робот-уборщик на заброшенной орбитальной станции. Ваша задача - собрать 100 единиц космического мусора, избегая вражеских дронов.</p>
+                        </div>
+                        <div class="instruction">
+                            <h3><i class="fas fa-gamepad"></i> Управление</h3>
+                            <ul>
+                                <li><strong>W / ↑</strong> - Движение вверх</li>
+                                <li><strong>A / ←</strong> - Движение влево</li>
+                                <li><strong>S / ↓</strong> - Движение вниз</li>
+                                <li><strong>D / →</strong> - Движение вправо</li>
+                                <li><strong>SHIFT</strong> - Ускорение</li>
+                                <li><strong>ПРОБЕЛ</strong> - Магнит (притягивает мусор)</li>
+                                <li><strong>P / ESC</strong> - Пауза</li>
+                            </ul>
+                        </div>
+                        <div class="instruction">
+                            <h3><i class="fas fa-star"></i> Улучшения</h3>
+                            <p>Собирайте улучшения для робота:</p>
+                            <ul>
+                                <li><i class="fas fa-tachometer-alt"></i> <strong>Скорость</strong> - увеличивает скорость движения</li>
+                                <li><i class="fas fa-magnet"></i> <strong>Магнит</strong> - увеличивает радиус притяжения мусора</li>
+                                <li><i class="fas fa-shield-alt"></i> <strong>Щит</strong> - временная защита от врагов</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="menu-buttons">
+                        <button id="backFromInstructions" class="menu-btn">
+                            <i class="fas fa-arrow-left"></i> Назад
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Экран рекордов -->
+            <div id="highScoresScreen" class="screen hidden">
+                <div class="menu-content">
+                    <h2><i class="fas fa-trophy"></i> ТАБЛИЦА РЕКОРДОВ</h2>
+                    <div class="scores-list">
+                        <table id="highScoresTable">
+                            <thead>
+                                <tr>
+                                    <th>Место</th>
+                                    <th>Игрок</th>
+                                    <th>Вадик</th>
+                                    <th>Дата</th>
+                                </tr>
+                            </thead>
+                            <tbody id="highScoresBody">
+                                <!-- Рекорды будут загружены сюда -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="menu-buttons">
+                        <button id="backFromScores" class="menu-btn">
+                            <i class="fas fa-arrow-left"></i> Назад
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer class="game-footer">
+            <p>Cosmic Cleaner | Создано с помощью HTML5, CSS3 и JavaScript | Поделитесь с друзьями!</p>
+            <div class="share-buttons">
+                <button id="shareLink" class="share-btn">
+                    <i class="fas fa-share-alt"></i> Поделиться ссылкой
+                </button>
+                <button id="fullscreenBtn" class="share-btn">
+                    <i class="fas fa-expand"></i> Полный экран
+                </button>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Аудио элементы -->
+    <audio id="backgroundMusic" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-driving-ambition-32.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="collectSound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="hitSound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-retro-game-emergency-alarm-1000.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="powerupSound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" type="audio/mpeg">
+    </audio>
+    
+    <script src="game.js"></script>
+</body>
+</html>
